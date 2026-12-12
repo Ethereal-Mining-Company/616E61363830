@@ -1,34 +1,34 @@
 name: Production MLOps Container Pipeline
 on:
   push:
-    branches: [ main ]
+    branches: [main]
 jobs:
   build-and-ship:
     runs-on: ubuntu-latest
     steps:
-    - name: Checkout Repository
-      uses: actions/checkout@v4
+      - name: Checkout Repository
+        uses: actions/checkout@v4
 
-    - name: Configure AWS Access
-      uses: aws-actions/configure-aws-credentials@v4
-      with:
-        aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-        aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-        aws-region: us-east-1
+      - name: Configure AWS Access
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
 
-    - name: Authenticate Container Registry
-      id: login-ecr
-      uses: aws-actions/amazon-ecr-login@v2
+      - name: Authenticate Container Registry
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
 
-    - name: Compile and Push Production Image
-      run: |
-        docker build -t enterprise-cancer-app .
-        docker tag enterprise-cancer-app:latest ${{ steps.login-ecr.outputs.registry }}/enterprise-cancer-app:latest
-        docker push ${{ steps.login-ecr.outputs.registry }}/enterprise-cancer-app:latest
+      - name: Compile and Push Production Image
+        run: |
+          docker build -t cancer-screening-app .
+          docker tag cancer-screening-app:latest ${{ steps.login-ecr.outputs.registry }}/cancer-screening-app:latest
+          docker push ${{ steps.login-ecr.outputs.registry }}/cancer-screening-app:latest
 
-    - name: Refresh Cloud Deployment
-      uses: awslabs/amazon-app-runner-deploy@main
-      with:
-        service: breast-cancer-service
-        image: ${{ steps.login-ecr.outputs.registry }}/enterprise-cancer-app:latest
-        region: us-east-1
+      - name: Refresh Cloud Deployment
+        uses: awslabs/amazon-app-runner-deploy@main
+        with:
+          service: cancer-screening-service
+          image: ${{ steps.login-ecr.outputs.registry }}/cancer-screening-app:latest
+          region: us-east-1
