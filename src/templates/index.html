@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ title }}</title>
+    <link
+      href="https://jsdelivr.net"
+      rel="stylesheet"
+      integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+      crossorigin="anonymous"
+    />
+    <link rel="stylesheet" href="https://jsdelivr.net" />
+    <style>
+      body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+        min-height: 100vh;
+      }
+      .app-card {
+        border: none;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(166, 177, 194, 0.25);
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+      }
+      .form-label {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #5c6a79;
+      }
+      .form-control:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+      }
+      .badge-score {
+        font-size: 0.75rem;
+        padding: 4px 8px;
+        border-radius: 6px;
+        background-color: #e9ecef;
+        color: #495057;
+      }
+    </style>
+  </head>
+  <body class="d-flex align-items-center py-5">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-12 col-md-10 col-lg-8 col-xl-7">
+          <div class="card app-card p-4 p-sm-5">
+            <div class="d-flex align-items-center mb-3">
+              <div
+                class="bg-primary text-white rounded-3 p-3 me-3 d-flex align-items-center justify-content-center"
+              >
+                <i class="bi bi-activity h3 mb-0"></i>
+              </div>
+              <div>
+                <h2 class="h4 fw-bold text-dark mb-0">{{ title }}</h2>
+                <small class="text-muted fw-semibold uppercase tracking-wider"
+                  >Enterprise MLOps Serverless Screening Node</small
+                >
+              </div>
+            </div>
+            <hr class="text-muted my-4 opacity-25" />
+            <form action="/predict" method="POST" class="needs-validation">
+              <div class="row g-3">
+                {% for feature in features %}
+                <div class="col-12 col-sm-6">
+                  <label
+                    class="form-label fw-bold mb-1 d-flex justify-content-between align-items-center"
+                  >
+                    <span>{{ feature }}</span>
+                    <span class="badge-score">Score 1-10</span>
+                  </label>
+                  <input
+                    type="number"
+                    name="f_{{ loop.index0 }}"
+                    min="1"
+                    max="10"
+                    required
+                    class="form-control form-control-lg text-secondary fs-6 rounded-3"
+                  />
+                </div>
+                {% endfor %}
+              </div>
+              <div class="col-12 mt-4">
+                <button
+                  type="submit"
+                  class="btn btn-primary btn-lg w-100 fw-medium rounded-3 shadow-sm py-3 text-uppercase fs-6 tracking-wide"
+                >
+                  <i class="bi bi-shield-check me-2"></i>Execute Diagnostic
+                  Analysis
+                </button>
+              </div>
+            </form>
+            {% if prediction %}
+            <div class="mt-4">
+              {% if 'Malignant' in prediction %}
+              <div
+                class="alert alert-danger d-flex align-items-center border-2 border-danger-subtle rounded-3 p-3 m-0"
+                role="alert"
+              >
+                <i
+                  class="bi bi-exclamation-triangle-fill text-danger h4 mb-0 me-3"
+                ></i>
+                <div>
+                  <strong
+                    class="d-block text-danger-emphasis text-uppercase fs-7 font-monospace fw-bold opacity-75"
+                    >Diagnostic Interpretation</strong
+                  >
+                  <span
+                    class="h5 fw-bold text-danger-emphasis mb-0 d-block mt-1"
+                    >{{ prediction }}</span
+                  >
+                </div>
+              </div>
+              {% else %}
+              <div
+                class="alert alert-success d-flex align-items-center border-2 border-success-subtle rounded-3 p-3 m-0"
+                role="alert"
+              >
+                <i
+                  class="bi bi-check-circle-fill text-success h4 mb-0 me-3"
+                ></i>
+                <div>
+                  <strong
+                    class="d-block text-success-emphasis text-uppercase fs-7 font-monospace fw-bold opacity-75"
+                    >Diagnostic Interpretation</strong
+                  >
+                  <span
+                    class="h5 fw-bold text-success-emphasis mb-0 d-block mt-1"
+                    >{{ prediction }}</span
+                  >
+                </div>
+              </div>
+              {% endif %}
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+    <script
+      src="https://jsdelivr.net"
+      integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

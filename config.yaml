@@ -1,0 +1,116 @@
+app_settings:
+  project_name: "Clinical Breast Cancer Predictive Analytics Screening"
+  version: "1.0.0"
+  api_prefix: "/api/v1"
+  model_file: "model.skops"
+  scaler_file: "scaler.skops"
+  allowed_types_file: "allowed_types.json"
+  label_mapping_file: "label_mapping.json"
+  templates_directory: "src/templates"
+  artifacts_directory: "artifacts"
+  logs_directory: "logs"
+  experiment_log_filename: "experiment_history.csv"
+  log_template_fetch_local: "Local Data Stream: Loading from local machine."
+  log_template_fetch_cloud: "Cloud Data Stream: Fetching from s3 bucket."
+  log_template_skip_model: "Skipping {name} due to execution layer error: {error}"
+  log_template_complete: "Run complete. Champion Selected: {name}"
+  log_template_warning: "Warning: No matching config found for target run: '{name}'"
+  feature_names:
+    - "Clump Thickness"
+    - "Uniformity of Cell Size"
+    - "Uniformity of Cell Shape"
+    - "Marginal Adhesion"
+    - "Single Epithelial Cell Size"
+    - "Bare Nuclei"
+    - "Bland Chromatin"
+    - "Normal Nucleoli"
+    - "Mitoses"
+  allowed_types:
+    - "sklearn.preprocessing._data.StandardScaler"
+    - "sklearn.naive_bayes.GaussianNB"
+    - "sklearn.linear_model._logistic.LogisticRegression"
+    - "sklearn.ensemble._forest.RandomForestClassifier"
+    - "sklearn.svm._classes.SVC"
+    - "sklearn.tree._classes.DecisionTreeClassifier"
+    - "sklearn.neural_network._multilayer_perceptron.MLPClassifier"
+    - "sklearn.neural_network._stochastic_optimizers.AdamOptimizer"
+    - "xgboost.sklearn.XGBClassifier"
+
+data_pipeline:
+  data_source_path: "data/breast-cancer-wisconsin.data"
+  test_split_ratio: 0.25
+  evaluation_seed: 42
+  champion_optimization_metric: "F1-Score"
+  display_metrics:
+    - "Run_ID"
+    - "Model"
+    - "Accuracy"
+    - "Precision"
+    - "Recall"
+    - "Specificity"
+    - "F1-Score"
+    - "Confusion_Matrix"
+  log_metrics:
+    - "Run_ID"
+    - "Timestamp"
+    - "Model_Name"
+    - "Sklearn_Class"
+    - "Hyperparameters"
+    - "Accuracy"
+    - "Precision"
+    - "Recall_Sensitivity"
+    - "Specificity"
+    - "F1-Score"
+    - "Confusion_Matrix_TN_FP_FN_TP"
+    - "Is_Deployed_Champion"
+
+evaluation_queue:
+  - module: "linear_model"
+    class: "LogisticRegression"
+    name: "logistic_regression"
+    params:
+      random_state: 42
+
+  - module: "neighbors"
+    class: "KNeighborsClassifier"
+    name: "knn"
+    params:
+      n_neighbors: 5
+
+  - module: "svm"
+    class: "SVC"
+    name: "linear_svm"
+    params:
+      kernel: "linear"
+      random_state: 42
+
+  - module: "svm"
+    class: "SVC"
+    name: "kernel_svm"
+    params:
+      kernel: "rbf"
+      random_state: 42
+
+  - module: "naive_bayes"
+    class: "GaussianNB"
+    name: "naive_bayes"
+
+  - module: "tree"
+    class: "DecisionTreeClassifier"
+    name: "decision_tree"
+    params:
+      random_state: 42
+
+  - module: "ensemble"
+    class: "RandomForestClassifier"
+    name: "random_forest"
+    params:
+      n_estimators: 10
+      random_state: 42
+
+  - module: "sklearn"
+    class: "XGBClassifier"
+    name: "xgboost"
+    params:
+      random_state: 42
+      eval_metric: "logloss"

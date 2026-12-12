@@ -222,5 +222,9 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
+# Local runtime data
+logs/
+artifacts/
+
 # Manual Add
 .vscode
