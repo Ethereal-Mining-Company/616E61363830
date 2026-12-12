@@ -1,0 +1,143 @@
+# assignments.ipynb
+import sys, os, pandas as pd
+sys.path.append(os.path.abspath(os.path.join('..', 'src', 'models')))
+import simple_logistic_regression, simple_knn, simple_linear_svm, simple_kernel_svm, simple_naive_bayes, simple_decision_tree, simple_random_forest, simple_xgboost_model
+
+mods = {
+    "Logistic Regression": simple_logistic_regression, "KNN (k=5)": simple_knn, "Linear SVM": simple_linear_svm,
+    "Kernel SVM (RBF)": simple_kernel_svm, "Naïve Bayes": simple_naive_bayes, "Decision Tree": simple_decision_tree,
+    "Random Forest (n=10)": simple_random_forest, "XGBoost": simple_xgboost_model
+}
+
+res = []
+for n, m in mods.items():
+    a, c = m.run()
+    tn, fp, fn, tp = c.ravel()
+    pr = tp / (tp + fp) if (tp + fp) > 0 else 0
+    rc = tp / (tp + fn) if (tp + fn) > 0 else 0
+    f1 = 2 * pr * rc / (pr + rc) if (pr + rc) > 0 else 0
+    res.append({
+        "Model": n, "Accuracy": f"{a*100:.2f}%", "Precision": f"{pr*100:.2f}%", 
+        "Recall": f"{rc*100:.2f}%", "F1-Score": f"{f1*100:.2f}%", 
+        "TN": tn, "FP": fp, "FN": fn, "TP": tp
+    })
+
+df = pd.DataFrame(res)
+display(df)
+
+p = os.path.join('..', 'presentations')
+os.makedirs(p, exist_ok=True)
+df.to_csv(os.path.join(p, 'breast_cancer_results.csv'), index=False)
+
+
+# data_loader.py
+import os, pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+
+def load_data():
+    base = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    p = os.path.join(base, 'data', 'breast-cancer-wisconsin.data')
+    
+    df = pd.read_csv(p, header=None, na_values='?').dropna()
+    df = df.iloc[:, 1:]
+    
+    X, y = df.iloc[:, :-1].values, df.iloc[:, -1].values
+    X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=42)
+    sc = StandardScaler()
+    return sc.fit_transform(X_tr), sc.transform(X_te), y_tr, y_te
+
+def get_fig_dir():
+    d = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'figures')
+    os.makedirs(d, exist_ok=True)
+    return d
+
+
+# logistic_regression.py
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, confusion_matrix
+from data_loader import load_data
+def run():
+    X_tr, X_te, y_tr, y_te = load_data()
+    m = LogisticRegression(random_state=42).fit(X_tr, y_tr)
+    p = m.predict(X_te)
+    return accuracy_score(y_te, p), confusion_matrix(y_te, p)
+
+
+# knn.py
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import accuracy_score, confusion_matrix
+from data_loader import load_data
+def run():
+    X_tr, X_te, y_tr, y_te = load_data()
+    m = KNeighborsClassifier(n_neighbors=5).fit(X_tr, y_tr)
+    p = m.predict(X_te)
+    return accuracy_score(y_te, p), confusion_matrix(y_te, p)
+
+
+# linear_svm.py
+from sklearn.svm import SVC
+from sklearn.metrics import accuracy_score, confusion_matrix
+from data_loader import load_data
+def run():
+    X_tr, X_te, y_tr, y_te = load_data()
+    m = SVC(kernel='linear', random_state=42).fit(X_tr, y_tr)
+    p = m.predict(X_te)
+    return accuracy_score(y_te, p), confusion_matrix(y_te, p)
+
+
+# kernel_svm.py
+from sklearn.svm import SVC
+from sklearn.metrics import accuracy_score, confusion_matrix
+from data_loader import load_data
+def run():
+    X_tr, X_te, y_tr, y_te = load_data()
+    m = SVC(kernel='rbf', random_state=42).fit(X_tr, y_tr)
+    p = m.predict(X_te)
+    return accuracy_score(y_te, p), confusion_matrix(y_te, p)
+
+
+# naive_bayes.py
+from sklearn.naive_bayes import GaussianNB
+from sklearn.metrics import accuracy_score, confusion_matrix
+from data_loader import load_data
+def run():
+    X_tr, X_te, y_tr, y_te = load_data()
+    m = GaussianNB().fit(X_tr, y_tr)
+    p = m.predict(X_te)
+    return accuracy_score(y_te, p), confusion_matrix(y_te, p)
+
+
+# decision_tree.py
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.metrics import accuracy_score, confusion_matrix
+from data_loader import load_data
+def run():
+    X_tr, X_te, y_tr, y_te = load_data()
+    m = DecisionTreeClassifier(random_state=42).fit(X_tr, y_tr)
+    p = m.predict(X_te)
+    return accuracy_score(y_te, p), confusion_matrix(y_te, p)
+
+
+# random_forest.py
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score, confusion_matrix
+from data_loader import load_data
+def run():
+    X_tr, X_te, y_tr, y_te = load_data()
+    m = RandomForestClassifier(n_estimators=10, random_state=42).fit(X_tr, y_tr)
+    p = m.predict(X_te)
+    return accuracy_score(y_te, p), confusion_matrix(y_te, p)
+
+
+# xgboost_model.py
+import numpy as np
+from xgboost import XGBClassifier
+from sklearn.metrics import accuracy_score, confusion_matrix
+from data_loader import load_data
+def run():
+    X_tr, X_te, y_tr, y_te = load_data()
+    y_tr_m, y_te_m = np.where(y_tr == 2, 0, 1), np.where(y_te == 2, 0, 1)
+    m = XGBClassifier(random_state=42, eval_metric='logloss').fit(X_tr, y_tr_m)
+    p = m.predict(X_te)
+    return accuracy_score(y_te_m, p), confusion_matrix(y_te_m, p)
