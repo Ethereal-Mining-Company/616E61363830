@@ -17,7 +17,8 @@ dependencies = [
     "skops",
     "boto3",
     "pydantic-settings",
-    "xgboost"
+    "xgboost",
+    "sagemaker"
 ]
 
 [tool.setuptools.package-dir]

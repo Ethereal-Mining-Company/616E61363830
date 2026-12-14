@@ -1,0 +1,6 @@
+FROM python:3.12
+RUN pip install --no-cache-dir pandas scikit-learn joblib sagemaker-training pyyaml
+WORKDIR /opt/program
+COPY config.yaml .
+COPY src/models/sagemaker_wine_custom.py train.py
+ENTRYPOINT ["python", "train.py"]

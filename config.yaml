@@ -114,3 +114,53 @@ evaluation_queue:
     params:
       random_state: 42
       eval_metric: "logloss"
+
+wine_app_settings:
+  project_name: "Wine Quality Predictive Analytics"
+  version: "2.0.0"
+  api_prefix: "/api/v1/wine"
+  model_file: "wine_model.skops"
+  scaler_file: "wine_scaler.skops"
+  artifacts_directory: "artifacts"
+  sagemaker_model_filename: "model.joblib"
+  data_separator: ";"
+  framework_version: "1.2-1"
+  py_version: "py3"
+  native_instance_type: "ml.m5.large"
+  deploy_instance_type: "ml.t2.medium"
+  allowed_types:
+    - "sklearn.preprocessing._data.StandardScaler"
+    - "sklearn.linear_model._base.LinearRegression"
+  feature_names:
+    - "fixed_acidity"
+    - "volatile_acidity"
+    - "citric_acid"
+    - "residual_sugar"
+    - "chlorides"
+    - "free_sulfur_dioxide"
+    - "total_sulfur_dioxide"
+    - "density"
+    - "pH"
+    - "sulphates"
+    - "alcohol"
+
+wine_data_pipeline:
+  data_source_path: "data/winequality-red.csv"
+  s3_key_prefix: "sagemaker/wine-data"
+  test_split_ratio: 0.20
+  evaluation_seed: 42
+  experiment_log_filename: "experiment_history.csv"
+  logs_directory: "logs"
+  log_metrics:
+    - "Run_ID"
+    - "Timestamp"
+    - "Model_Name"
+    - "Sklearn_Class"
+    - "Hyperparameters"
+    - "Accuracy"
+    - "Precision"
+    - "Recall_Sensitivity"
+    - "Specificity"
+    - "F1-Score"
+    - "Confusion_Matrix_TN_FP_FN_TP"
+    - "Is_Deployed_Champion"
