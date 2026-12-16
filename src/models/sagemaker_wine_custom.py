@@ -18,6 +18,8 @@ if __name__ == "__main__":
         base_filename = os.path.basename(raw_data_path)
 
     df = pd.read_csv(os.path.join(train_dir, base_filename), sep=separator)
+    df.columns = df.columns.str.strip().str.replace('"', '', regex=False).str.replace("'", "", regex=False).str.replace(" ", "_", regex=False)
+    
     X = df[features]
     y = df.iloc[:, -1]
     
