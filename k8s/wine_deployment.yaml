@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wine-quality-deployment
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: wine-quality
+  template:
+    metadata:
+      labels:
+        app: wine-quality
+    spec:
+      imagePullSecrets:
+        - name: ecr-registry-secret
+      containers:
+        - name: wine-quality-container
+          image: ${AWS_ACCOUNT_ID}about:sanitized
+          ports:
+            - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: wine-quality-service
+spec:
+  type: NodePort
+  selector:
+    app: wine-quality
+  ports:
+    - port: 8080
+      targetPort: 8080
