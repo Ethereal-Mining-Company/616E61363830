@@ -23,6 +23,6 @@ jobs:
 
       - name: Compile and Push Wine Lambda Image
         run: |
-          docker build -t wine-quality-lambda -f Dockerfile.lambda .
+          docker build --provenance=false -t wine-quality-lambda -f Dockerfile.lambda .
           docker tag wine-quality-lambda:latest ${{ steps.login-ecr.outputs.registry }}/wine-quality-lambda:latest
           docker push ${{ steps.login-ecr.outputs.registry }}/wine-quality-lambda:latest
