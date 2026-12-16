@@ -23,6 +23,19 @@ jobs:
 
       - name: Compile and Push SageMaker Image
         run: |
-          docker build --provenance=false -t wine-quality-sagemaker -f Dockerfile.sagemaker_wine .
+          docker build --provenance=false -t wine-quality-sagemaker -f Dockerfile.sagemaker .
           docker tag wine-quality-sagemaker:latest ${{ steps.login-ecr.outputs.registry }}/wine-quality-sagemaker:latest
           docker push ${{ steps.login-ecr.outputs.registry }}/wine-quality-sagemaker:latest
+
+      - name: Run Custom Container Training & Upload Artifact to S3
+        run: |
+          ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+          BUCKET="sagemaker-us-east-1-${ACCOUNT_ID}"
+          mkdir -p /tmp/sm_data/train /tmp/sm_model
+          cp data/winequality-red.csv /tmp/sm_data/train/
+          docker run --rm \
+            -v /tmp/sm_data/train:/opt/ml/input/data/train \
+            -v /tmp/sm_model:/opt/ml/model \
+            wine-quality-sagemaker:latest train
+          tar -czvf custom_model.tar.gz -C /tmp/sm_model model.joblib
+          aws s3 cp custom_model.tar.gz s3://${BUCKET}/wine-project/custom-models/model.tar.gz
