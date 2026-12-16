@@ -23,7 +23,7 @@ jobs:
 
       - name: Compile and Push SageMaker Image
         run: |
-          docker build --provenance=false -t wine-quality-sagemaker -f Dockerfile.sagemaker .
+          docker build --provenance=false -t wine-quality-sagemaker -f Dockerfile.sagemaker_wine .
           docker tag wine-quality-sagemaker:latest ${{ steps.login-ecr.outputs.registry }}/wine-quality-sagemaker:latest
           docker push ${{ steps.login-ecr.outputs.registry }}/wine-quality-sagemaker:latest
 
