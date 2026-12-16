@@ -1,0 +1,28 @@
+name: Wine Quality Lambda Pipeline
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-and-ship:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS Access
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+
+      - name: Authenticate Container Registry
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Compile and Push Wine Lambda Image
+        run: |
+          docker build -t wine-quality-lambda -f Dockerfile.lambda .
+          docker tag wine-quality-lambda:latest ${{ steps.login-ecr.outputs.registry }}/wine-quality-lambda:latest
+          docker push ${{ steps.login-ecr.outputs.registry }}/wine-quality-lambda:latest

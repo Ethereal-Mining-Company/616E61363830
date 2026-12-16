@@ -28,7 +28,8 @@ class WineConfig(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
-        extra="ignore"
+        extra="ignore",
+        case_sensitive=False
     )
 
 def load_wine_settings() -> WineConfig:
