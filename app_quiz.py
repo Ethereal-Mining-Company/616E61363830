@@ -6,7 +6,7 @@ from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
 import config
 
-base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+base_dir = os.path.dirname(os.path.abspath(__file__))
 yaml_path = os.path.join(base_dir, "config_quiz.yaml")
 with open(yaml_path, "r") as f:
     raw = yaml.safe_load(f)
@@ -29,7 +29,7 @@ class StudentPayload(BaseModel):
 async def serve_dashboard(request: Request):
     return templates.TemplateResponse(
         request,
-        "index.html",
+        "index_quiz.html",
         {"title": config.settings.PROJECT_NAME, "features": config.settings.FEATURE_NAMES}
     )
 
@@ -41,7 +41,7 @@ async def process_form(request: Request):
 
     return templates.TemplateResponse(
         request,
-        "index.html",
+        "index_quiz.html",
         {
             "title": config.settings.PROJECT_NAME,
             "features": config.settings.FEATURE_NAMES,

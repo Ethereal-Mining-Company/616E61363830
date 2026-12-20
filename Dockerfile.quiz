@@ -7,6 +7,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY pyproject.toml .
 COPY config.yaml .
 COPY config_quiz.yaml .
+COPY app_quiz.py .
 COPY data/ ./data/
 COPY src/ ./src/
 
@@ -16,4 +17,4 @@ RUN python src/models/train_quiz.py
 EXPOSE 8000
 ENV PYTHONPATH=/app/src
 
-CMD ["uvicorn", "src.app_quiz:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "app_quiz:app", "--host", "0.0.0.0", "--port", "8000"]
