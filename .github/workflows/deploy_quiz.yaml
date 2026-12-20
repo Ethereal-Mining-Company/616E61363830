@@ -23,6 +23,6 @@ jobs:
 
       - name: Compile and Push Quiz Image
         run: |
-          docker build -f dockerfile.quiz -t cancer-screening-app:quiz .
+          docker build -f Dockerfile.quiz -t cancer-screening-app:quiz .
           docker tag cancer-screening-app:quiz ${{ steps.login-ecr.outputs.registry }}/cancer-screening-app:quiz
           docker push ${{ steps.login-ecr.outputs.registry }}/cancer-screening-app:quiz
