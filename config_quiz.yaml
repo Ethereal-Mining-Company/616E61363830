@@ -1,0 +1,49 @@
+app_settings:
+  project_name: "Student Performance Race/Ethnicity Predictor"
+  version: "1.0.0"
+  api_prefix: "/api/v1"
+  model_file: "model_quiz.skops"
+  scaler_file: "scaler_quiz.skops"
+  allowed_types_file: "allowed_types.json"
+  label_mapping_file: "label_mapping_quiz.json"
+  templates_directory: "src/templates"
+  artifacts_directory: "artifacts"
+  logs_directory: "logs"
+  experiment_log_filename: "experiments_quiz.csv"
+  log_template_fetch_local: "Local Data Stream: Loading from local machine."
+  log_template_fetch_cloud: "Cloud Data Stream: Fetching from s3 bucket."
+  log_template_skip_model: "Skipping {name} due to execution layer error: {error}"
+  log_template_complete: "Run complete. Champion Selected: {name}"
+  log_template_warning: "Warning: No matching config found for target run: '{name}'"
+  feature_names:
+    - "Math Score"
+    - "Reading Score"
+    - "Writing Score"
+  allowed_types:
+    - "sklearn.preprocessing._data.StandardScaler"
+    - "sklearn.linear_model._logistic.LogisticRegression"
+
+data_pipeline:
+  data_source_path: "data/StudentsPerformance.csv"
+  test_split_ratio: 0.25
+  evaluation_seed: 42
+  champion_optimization_metric: "Accuracy"
+  display_metrics:
+    - "Model"
+    - "Accuracy"
+    - "F1-Score"
+  log_metrics:
+    - "Run_ID"
+    - "Timestamp"
+    - "Model_Name"
+    - "Accuracy"
+    - "F1-Score"
+    - "Is_Deployed_Champion"
+
+evaluation_queue:
+  - module: "linear_model"
+    class: "LogisticRegression"
+    name: "logistic_regression"
+    params:
+      max_iter: 1000
+      random_state: 42

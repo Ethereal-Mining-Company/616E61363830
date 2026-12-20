@@ -1,0 +1,19 @@
+FROM python:3.12
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY pyproject.toml .
+COPY config.yaml .
+COPY config_quiz.yaml .
+COPY data/ ./data/
+COPY src/ ./src/
+
+RUN pip install -e .
+RUN python src/models/train_quiz.py
+
+EXPOSE 8000
+ENV PYTHONPATH=/app/src
+
+CMD ["uvicorn", "src.app_quiz:app", "--host", "0.0.0.0", "--port", "8000"]
